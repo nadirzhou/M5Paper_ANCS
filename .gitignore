@@ -1,0 +1,5 @@
+.pio/
+firmware/.pio/
+.vscode/
+*.log
+*.tmp
