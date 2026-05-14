@@ -8,7 +8,7 @@ class BitmapFont {
   static constexpr int kGlyphWidth = 26;
   static constexpr int kGlyphHeight = 26;
   static constexpr int kGlyphStride = 13;
-  static constexpr int kLineHeight = 36;
+  static constexpr int kLineHeight = 38;
 
   int advance(uint32_t codepoint) const;
   int textWidth(const String &text) const;
