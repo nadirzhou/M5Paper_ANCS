@@ -5,10 +5,10 @@
 
 class BitmapFont {
  public:
-  static constexpr int kGlyphWidth = 20;
-  static constexpr int kGlyphHeight = 20;
+  static constexpr int kGlyphWidth = 24;
+  static constexpr int kGlyphHeight = 24;
   static constexpr int kGlyphStride = 3;
-  static constexpr int kLineHeight = 26;
+  static constexpr int kLineHeight = 31;
 
   int advance(uint32_t codepoint) const;
   int textWidth(const String &text) const;
@@ -21,4 +21,3 @@ class BitmapFont {
 };
 
 extern BitmapFont ReaderFont;
-

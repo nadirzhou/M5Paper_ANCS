@@ -7,8 +7,8 @@ extern const uint8_t readerFontGlyphsStart[] asm("_binary_data_reader_font_glyph
 BitmapFont ReaderFont;
 
 int BitmapFont::advance(uint32_t codepoint) const {
-  if (codepoint == ' ') return 8;
-  if (codepoint >= 0x20 && codepoint < 0x7F) return 11;
+  if (codepoint == ' ') return 10;
+  if (codepoint >= 0x20 && codepoint < 0x7F) return 13;
   return kGlyphWidth;
 }
 
@@ -91,4 +91,3 @@ uint32_t BitmapFont::decodeUtf8(const String &text, int &index) const {
   }
   return '?';
 }
-

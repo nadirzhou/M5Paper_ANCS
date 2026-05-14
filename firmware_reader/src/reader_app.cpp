@@ -10,7 +10,7 @@ void ReaderApp::begin() {
   ui_.drawBoot("Mounting SD");
   setupButtons();
   storage_.begin();
-  layout_.setMetrics(28, 62, M5.Display.width() - 56, 884, 26);
+  layout_.setMetrics(28, 62, M5.Display.width() - 56, 884, BitmapFont::kLineHeight);
   drawLibrary();
 }
 

@@ -75,8 +75,8 @@ String BookStorage::status() const {
 }
 
 void BookStorage::addEmbeddedBook() {
-  books_[count_].path = "builtin://experience_book";
-  books_[count_].title = "三体（内置体验书）";
+  books_[count_].path = "builtin://experience_book_v2";
+  books_[count_].title = "《三体》";
   books_[count_].size = experienceBookEnd - experienceBookStart;
   books_[count_].embedded = true;
   books_[count_].embeddedData = experienceBookStart;
