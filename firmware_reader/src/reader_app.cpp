@@ -15,10 +15,9 @@ void ReaderApp::begin() {
 }
 
 void ReaderApp::update() {
-  M5.update();
   updateButtons();
   handleButtons();
-  delay(state_ == STATE_READING ? 90 : 140);
+  delay(250);
 }
 
 void ReaderApp::setupButtons() {
