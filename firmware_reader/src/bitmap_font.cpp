@@ -8,7 +8,7 @@ BitmapFont ReaderFont;
 
 int BitmapFont::advance(uint32_t codepoint) const {
   if (codepoint == ' ') return 10;
-  if (codepoint >= 0x20 && codepoint < 0x7F) return 13;
+  if (codepoint >= 0x20 && codepoint < 0x7F) return 14;
   return kGlyphWidth;
 }
 
@@ -21,33 +21,35 @@ int BitmapFont::textWidth(const String &text) const {
   return width;
 }
 
-void BitmapFont::drawCodepoint(M5Canvas &canvas, uint32_t codepoint, int x, int y, uint16_t color) const {
+void BitmapFont::drawCodepoint(M5Canvas &canvas, uint32_t codepoint, int x, int y) const {
   int glyphIndex = findGlyph(codepoint);
   if (glyphIndex < 0) {
     glyphIndex = findGlyph('?');
   }
   if (glyphIndex < 0) {
-    canvas.drawRect(x + 2, y + 2, kGlyphWidth - 4, kGlyphHeight - 4, color);
+    canvas.drawRect(x + 2, y + 2, kGlyphWidth - 4, kGlyphHeight - 4, TFT_BLACK);
     return;
   }
 
   const uint8_t *glyph = readerFontGlyphsStart + glyphIndex * kGlyphHeight * kGlyphStride;
   for (int row = 0; row < kGlyphHeight; ++row) {
     for (int col = 0; col < kGlyphWidth; ++col) {
-      uint8_t byte = glyph[row * kGlyphStride + col / 8];
-      if (byte & (0x80 >> (col % 8))) {
-        canvas.drawPixel(x + col, y + row, color);
+      uint8_t packed = glyph[row * kGlyphStride + col / 2];
+      uint8_t alpha = (col & 1) ? (packed & 0x0F) : (packed >> 4);
+      if (alpha) {
+        uint8_t level = 255 - alpha * 17;
+        canvas.drawPixel(x + col, y + row, canvas.color888(level, level, level));
       }
     }
   }
 }
 
-void BitmapFont::drawString(M5Canvas &canvas, const String &text, int x, int y, uint16_t color) const {
+void BitmapFont::drawString(M5Canvas &canvas, const String &text, int x, int y) const {
   int cursor = x;
   int index = 0;
   while (index < text.length()) {
     uint32_t codepoint = decodeUtf8(text, index);
-    drawCodepoint(canvas, codepoint, cursor, y, color);
+    drawCodepoint(canvas, codepoint, cursor, y);
     cursor += advance(codepoint);
   }
 }

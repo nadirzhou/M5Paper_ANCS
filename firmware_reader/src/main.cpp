@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #include <M5Unified.h>
-#include <WiFi.h>
 #include "esp_bt.h"
+#include "esp_wifi.h"
 #include "reader_app.h"
 
 ReaderApp app;
@@ -10,8 +10,8 @@ void setup() {
   setCpuFrequencyMhz(40);
   btStop();
   esp_bt_controller_disable();
-  WiFi.mode(WIFI_OFF);
-  WiFi.disconnect(true, true);
+  esp_wifi_stop();
+  esp_wifi_deinit();
 
   Serial.begin(115200);
   delay(100);

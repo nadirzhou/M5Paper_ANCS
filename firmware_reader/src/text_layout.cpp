@@ -30,7 +30,7 @@ PageLayout TextLayout::renderPage(M5Canvas &canvas, File &file, uint32_t offset)
       continue;
     }
     if (glyph == "\n") {
-      ReaderFont.drawString(canvas, line, x_, y, TFT_BLACK);
+      ReaderFont.drawString(canvas, line, x_, y);
       y += lineHeight_;
       line = "";
       page.renderedLines++;
@@ -45,7 +45,7 @@ PageLayout TextLayout::renderPage(M5Canvas &canvas, File &file, uint32_t offset)
       continue;
     }
 
-    ReaderFont.drawString(canvas, line, x_, y, TFT_BLACK);
+    ReaderFont.drawString(canvas, line, x_, y);
     y += lineHeight_;
     page.renderedLines++;
     line = glyph;
@@ -54,7 +54,7 @@ PageLayout TextLayout::renderPage(M5Canvas &canvas, File &file, uint32_t offset)
   }
 
   if (line.length() && y + lineHeight_ <= bottom_) {
-    ReaderFont.drawString(canvas, line, x_, y, TFT_BLACK);
+    ReaderFont.drawString(canvas, line, x_, y);
     page.renderedLines++;
     page.nextOffset = file.position();
   }
@@ -85,7 +85,7 @@ PageLayout TextLayout::renderPage(M5Canvas &canvas, const uint8_t *data, uint32_
       continue;
     }
     if (glyph == "\n") {
-      ReaderFont.drawString(canvas, line, x_, y, TFT_BLACK);
+      ReaderFont.drawString(canvas, line, x_, y);
       y += lineHeight_;
       line = "";
       page.renderedLines++;
@@ -100,7 +100,7 @@ PageLayout TextLayout::renderPage(M5Canvas &canvas, const uint8_t *data, uint32_
       continue;
     }
 
-    ReaderFont.drawString(canvas, line, x_, y, TFT_BLACK);
+    ReaderFont.drawString(canvas, line, x_, y);
     y += lineHeight_;
     page.renderedLines++;
     line = glyph;
@@ -109,7 +109,7 @@ PageLayout TextLayout::renderPage(M5Canvas &canvas, const uint8_t *data, uint32_
   }
 
   if (line.length() && y + lineHeight_ <= bottom_) {
-    ReaderFont.drawString(canvas, line, x_, y, TFT_BLACK);
+    ReaderFont.drawString(canvas, line, x_, y);
     page.renderedLines++;
     page.nextOffset = position;
   }

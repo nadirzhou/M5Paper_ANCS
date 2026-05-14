@@ -41,12 +41,12 @@ void ReaderUi::drawBookList(const BookStorage &storage, int selected) {
     const BookEntry &book = storage.bookAt(i);
     int rowH = 58;
     if (i == selected) {
-      canvas.fillRect(24, y - 8, canvas.width() - 48, 46, TFT_BLACK);
-      canvas.setTextColor(TFT_WHITE, TFT_BLACK);
+      canvas.drawRect(24, y - 8, canvas.width() - 48, 46, TFT_BLACK);
+      canvas.fillRect(28, y + 8, 4, 12, TFT_BLACK);
     } else {
       canvas.setTextColor(TFT_BLACK, TFT_WHITE);
     }
-    ReaderFont.drawString(canvas, book.title, 36, y, i == selected ? TFT_WHITE : TFT_BLACK);
+    ReaderFont.drawString(canvas, book.title, 36, y);
     canvas.drawRightString(String(book.size / 1024) + " KB", canvas.width() - 36, y);
     y += rowH;
   }
@@ -62,7 +62,7 @@ void ReaderUi::drawBookList(const BookStorage &storage, int selected) {
 void ReaderUi::drawReadingShell(M5Canvas &canvas, const BookEntry &book, uint32_t offset, uint32_t size, int pageTurns) {
   canvas.setTextColor(TFT_BLACK, TFT_WHITE);
   canvas.setTextDatum(top_left);
-  ReaderFont.drawString(canvas, book.title, 24, 14, TFT_BLACK);
+  ReaderFont.drawString(canvas, book.title, 24, 10);
   int percent = size > 0 ? static_cast<int>((static_cast<uint64_t>(offset) * 100) / size) : 0;
   canvas.drawRightString(String(percent) + "%", canvas.width() - 24, 18);
   canvas.drawFastHLine(24, 44, canvas.width() - 48, TFT_BLACK);
