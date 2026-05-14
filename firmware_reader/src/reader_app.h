@@ -12,6 +12,14 @@ class ReaderApp {
   void update();
 
  private:
+  struct DirectButton {
+    int pin = -1;
+    bool stablePressed = false;
+    bool lastRawPressed = false;
+    bool clicked = false;
+    uint32_t rawChangedMs = 0;
+  };
+
   enum State {
     STATE_LIBRARY,
     STATE_READING
@@ -29,7 +37,14 @@ class ReaderApp {
   int previousCount_ = 0;
   int pageTurns_ = 0;
   uint32_t lastTouchMs_ = 0;
+  DirectButton buttonPrev_{37};
+  DirectButton buttonBack_{38};
+  DirectButton buttonNext_{39};
 
+  void setupButtons();
+  void updateButtons();
+  void updateButton(DirectButton &button, uint32_t now);
+  void handleButtons();
   void drawLibrary();
   void openSelectedBook();
   void drawCurrentPage(bool fullRefresh);
@@ -39,4 +54,3 @@ class ReaderApp {
   bool readTouch(int &x, int &y);
   void rememberPrevious(uint32_t offset);
 };
-

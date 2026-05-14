@@ -8,19 +8,85 @@
 
 void ReaderApp::begin() {
   ui_.drawBoot("Mounting SD");
+  setupButtons();
   storage_.begin();
-  layout_.setMetrics(28, 62, M5.Display.width() - 56, 884, 32);
+  layout_.setMetrics(28, 62, M5.Display.width() - 56, 884, 26);
   drawLibrary();
 }
 
 void ReaderApp::update() {
   M5.update();
+  updateButtons();
+  handleButtons();
   int x = 0;
   int y = 0;
   if (readTouch(x, y)) {
     handleTouch(x, y);
   }
   delay(state_ == STATE_READING ? 90 : 140);
+}
+
+void ReaderApp::setupButtons() {
+  pinMode(buttonPrev_.pin, INPUT);
+  pinMode(buttonBack_.pin, INPUT);
+  pinMode(buttonNext_.pin, INPUT);
+  uint32_t now = millis();
+  buttonPrev_.stablePressed = buttonPrev_.lastRawPressed = digitalRead(buttonPrev_.pin) == LOW;
+  buttonBack_.stablePressed = buttonBack_.lastRawPressed = digitalRead(buttonBack_.pin) == LOW;
+  buttonNext_.stablePressed = buttonNext_.lastRawPressed = digitalRead(buttonNext_.pin) == LOW;
+  buttonPrev_.rawChangedMs = now;
+  buttonBack_.rawChangedMs = now;
+  buttonNext_.rawChangedMs = now;
+}
+
+void ReaderApp::updateButtons() {
+  uint32_t now = millis();
+  updateButton(buttonPrev_, now);
+  updateButton(buttonBack_, now);
+  updateButton(buttonNext_, now);
+}
+
+void ReaderApp::updateButton(DirectButton &button, uint32_t now) {
+  bool rawPressed = digitalRead(button.pin) == LOW;
+  button.clicked = false;
+  if (rawPressed != button.lastRawPressed) {
+    button.lastRawPressed = rawPressed;
+    button.rawChangedMs = now;
+    return;
+  }
+  if (rawPressed != button.stablePressed && now - button.rawChangedMs >= 60) {
+    bool wasPressed = button.stablePressed;
+    button.stablePressed = rawPressed;
+    button.clicked = wasPressed && !button.stablePressed;
+  }
+}
+
+void ReaderApp::handleButtons() {
+  if (!buttonPrev_.clicked && !buttonBack_.clicked && !buttonNext_.clicked) {
+    return;
+  }
+
+  if (state_ == STATE_LIBRARY) {
+    if (buttonPrev_.clicked) {
+      selectedBook_ = max(0, selectedBook_ - 1);
+      drawLibrary();
+    } else if (buttonNext_.clicked) {
+      selectedBook_ = min(storage_.bookCount() - 1, selectedBook_ + 1);
+      drawLibrary();
+    } else if (buttonBack_.clicked) {
+      openSelectedBook();
+    }
+    return;
+  }
+
+  if (buttonPrev_.clicked) {
+    previousPage();
+  } else if (buttonNext_.clicked) {
+    nextPage();
+  } else if (buttonBack_.clicked) {
+    state_ = STATE_LIBRARY;
+    drawLibrary();
+  }
 }
 
 void ReaderApp::drawLibrary() {
@@ -59,7 +125,7 @@ void ReaderApp::drawCurrentPage(bool fullRefresh) {
   canvas.fillSprite(TFT_WHITE);
   canvas.setTextColor(TFT_BLACK, TFT_WHITE);
   canvas.setTextDatum(top_left);
-  canvas.setFont(&fonts::efontCN_24);
+  canvas.setFont(&fonts::lv_font_simsun_16_cjk);
 
   ui_.drawReadingShell(canvas, book, currentOffset_, book.size, pageTurns_);
   PageLayout page;
