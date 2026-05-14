@@ -3,6 +3,8 @@
 firmware/.pio/
 firmware_reader/.pio/
 firmware_reader/data/experience_book.txt
+firmware_reader/data/reader_font_map.bin
+firmware_reader/data/reader_font_glyphs.bin
 firmware_reader/include/reader_config.h
 .vscode/
 *.log

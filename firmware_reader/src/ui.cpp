@@ -1,4 +1,5 @@
 #include "ui.h"
+#include "bitmap_font.h"
 
 #if __has_include("reader_config.h")
 #include "reader_config.h"
@@ -30,7 +31,7 @@ void ReaderUi::drawBookList(const BookStorage &storage, int selected) {
   canvas.drawRightString(storage.status(), canvas.width() - 24, 42);
   canvas.drawFastHLine(24, 82, canvas.width() - 48, TFT_BLACK);
 
-  canvas.setFont(&fonts::lv_font_simsun_16_cjk);
+  canvas.setFont(&fonts::FreeSans9pt7b);
   if (storage.bookCount() == 0) {
     canvas.drawString("Put UTF-8 .txt files in /books on the SD card.", 24, 130);
   }
@@ -45,7 +46,7 @@ void ReaderUi::drawBookList(const BookStorage &storage, int selected) {
     } else {
       canvas.setTextColor(TFT_BLACK, TFT_WHITE);
     }
-    canvas.drawString(book.title, 36, y);
+    ReaderFont.drawString(canvas, book.title, 36, y, i == selected ? TFT_WHITE : TFT_BLACK);
     canvas.drawRightString(String(book.size / 1024) + " KB", canvas.width() - 36, y);
     y += rowH;
   }
@@ -61,8 +62,7 @@ void ReaderUi::drawBookList(const BookStorage &storage, int selected) {
 void ReaderUi::drawReadingShell(M5Canvas &canvas, const BookEntry &book, uint32_t offset, uint32_t size, int pageTurns) {
   canvas.setTextColor(TFT_BLACK, TFT_WHITE);
   canvas.setTextDatum(top_left);
-  canvas.setFont(&fonts::lv_font_simsun_16_cjk);
-  canvas.drawString(book.title, 24, 18);
+  ReaderFont.drawString(canvas, book.title, 24, 14, TFT_BLACK);
   int percent = size > 0 ? static_cast<int>((static_cast<uint64_t>(offset) * 100) / size) : 0;
   canvas.drawRightString(String(percent) + "%", canvas.width() - 24, 18);
   canvas.drawFastHLine(24, 44, canvas.width() - 48, TFT_BLACK);

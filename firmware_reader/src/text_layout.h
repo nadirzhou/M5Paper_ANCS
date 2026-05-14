@@ -3,6 +3,7 @@
 #include <Arduino.h>
 #include <M5Unified.h>
 #include <SD.h>
+#include "bitmap_font.h"
 
 struct PageLayout {
   uint32_t startOffset = 0;
@@ -25,6 +26,7 @@ class TextLayout {
   int lineHeight_ = 31;
 
   int utf8Bytes(uint8_t first) const;
+  int glyphWidth(const String &glyph) const;
   bool isBreakableAscii(char ch) const;
   String readGlyph(File &file);
   String readGlyph(const uint8_t *data, uint32_t size, uint32_t &position);
