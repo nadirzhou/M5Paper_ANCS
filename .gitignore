@@ -1,5 +1,7 @@
 .pio/
 firmware/.pio/
+firmware_reader/.pio/
+firmware_reader/include/reader_config.h
 .vscode/
 *.log
 *.tmp

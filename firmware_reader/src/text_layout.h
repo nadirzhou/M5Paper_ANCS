@@ -1,0 +1,30 @@
+#pragma once
+
+#include <Arduino.h>
+#include <M5Unified.h>
+#include <SD.h>
+
+struct PageLayout {
+  uint32_t startOffset = 0;
+  uint32_t nextOffset = 0;
+  bool eof = false;
+  int renderedLines = 0;
+};
+
+class TextLayout {
+ public:
+  void setMetrics(int x, int y, int width, int bottom, int lineHeight);
+  PageLayout renderPage(M5Canvas &canvas, File &file, uint32_t offset);
+
+ private:
+  int x_ = 28;
+  int y_ = 56;
+  int width_ = 484;
+  int bottom_ = 874;
+  int lineHeight_ = 31;
+
+  int utf8Bytes(uint8_t first) const;
+  bool isBreakableAscii(char ch) const;
+  String readGlyph(File &file);
+};
+
