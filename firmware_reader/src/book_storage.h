@@ -9,6 +9,8 @@ struct BookEntry {
   String title;
   String path;
   uint32_t size = 0;
+  bool embedded = false;
+  const uint8_t *embeddedData = nullptr;
 };
 
 class BookStorage {
@@ -29,8 +31,8 @@ class BookStorage {
   String status_ = "SD not mounted";
   Preferences prefs_;
 
+  void addEmbeddedBook();
   void addBook(const String &path, uint32_t size);
   String titleFromPath(const String &path) const;
   String progressKey(const BookEntry &book) const;
 };
-

@@ -6,16 +6,22 @@
 #include "reader_config.example.h"
 #endif
 
+extern const uint8_t experienceBookStart[] asm("_binary_data_experience_book_txt_start");
+extern const uint8_t experienceBookEnd[] asm("_binary_data_experience_book_txt_end");
+
 bool BookStorage::begin() {
+  prefs_.begin("reader", false);
+  count_ = 0;
+  addEmbeddedBook();
+
   SPI.begin(READER_SD_SCK, READER_SD_MISO, READER_SD_MOSI, READER_SD_CS);
   if (!SD.begin(READER_SD_CS, SPI, 25000000)) {
-    status_ = "SD mount failed";
+    status_ = "Built-in book";
     return false;
   }
   if (!SD.exists(READER_BOOK_DIR)) {
     SD.mkdir(READER_BOOK_DIR);
   }
-  prefs_.begin("reader", false);
   status_ = "SD ready";
   scanBooks();
   return true;
@@ -23,9 +29,10 @@ bool BookStorage::begin() {
 
 void BookStorage::scanBooks() {
   count_ = 0;
+  addEmbeddedBook();
   File dir = SD.open(READER_BOOK_DIR);
   if (!dir || !dir.isDirectory()) {
-    status_ = "Missing /books";
+    status_ = "Built-in + no /books";
     return;
   }
 
@@ -49,6 +56,9 @@ const BookEntry &BookStorage::bookAt(int index) const {
 }
 
 File BookStorage::openBook(const BookEntry &book) {
+  if (book.embedded) {
+    return File();
+  }
   return SD.open(book.path, FILE_READ);
 }
 
@@ -64,10 +74,21 @@ String BookStorage::status() const {
   return status_;
 }
 
+void BookStorage::addEmbeddedBook() {
+  books_[count_].path = "builtin://experience_book";
+  books_[count_].title = "三体（内置体验书）";
+  books_[count_].size = experienceBookEnd - experienceBookStart;
+  books_[count_].embedded = true;
+  books_[count_].embeddedData = experienceBookStart;
+  count_++;
+}
+
 void BookStorage::addBook(const String &path, uint32_t size) {
   books_[count_].path = path;
   books_[count_].title = titleFromPath(path);
   books_[count_].size = size;
+  books_[count_].embedded = false;
+  books_[count_].embeddedData = nullptr;
   count_++;
 }
 
@@ -88,4 +109,3 @@ String BookStorage::progressKey(const BookEntry &book) const {
   }
   return "b" + String(hash, HEX);
 }
-

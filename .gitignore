@@ -2,6 +2,7 @@
 .pio-venv/
 firmware/.pio/
 firmware_reader/.pio/
+firmware_reader/data/experience_book.txt
 firmware_reader/include/reader_config.h
 .vscode/
 *.log

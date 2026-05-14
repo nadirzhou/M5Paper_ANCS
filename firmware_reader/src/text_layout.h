@@ -15,6 +15,7 @@ class TextLayout {
  public:
   void setMetrics(int x, int y, int width, int bottom, int lineHeight);
   PageLayout renderPage(M5Canvas &canvas, File &file, uint32_t offset);
+  PageLayout renderPage(M5Canvas &canvas, const uint8_t *data, uint32_t size, uint32_t offset);
 
  private:
   int x_ = 28;
@@ -26,5 +27,5 @@ class TextLayout {
   int utf8Bytes(uint8_t first) const;
   bool isBreakableAscii(char ch) const;
   String readGlyph(File &file);
+  String readGlyph(const uint8_t *data, uint32_t size, uint32_t &position);
 };
-

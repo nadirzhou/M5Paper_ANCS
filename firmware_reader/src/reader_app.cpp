@@ -52,11 +52,6 @@ void ReaderApp::drawCurrentPage(bool fullRefresh) {
   }
 
   const BookEntry &book = storage_.bookAt(activeBook_);
-  File file = storage_.openBook(book);
-  if (!file) {
-    ui_.drawMessage("Open failed", book.path);
-    return;
-  }
 
   M5.Display.setEpdMode(fullRefresh ? epd_quality : epd_fast);
   M5Canvas canvas(&M5.Display);
@@ -67,11 +62,22 @@ void ReaderApp::drawCurrentPage(bool fullRefresh) {
   canvas.setFont(&fonts::efontCN_24);
 
   ui_.drawReadingShell(canvas, book, currentOffset_, book.size, pageTurns_);
-  PageLayout page = layout_.renderPage(canvas, file, currentOffset_);
+  PageLayout page;
+  if (book.embedded) {
+    page = layout_.renderPage(canvas, book.embeddedData, book.size, currentOffset_);
+  } else {
+    File file = storage_.openBook(book);
+    if (!file) {
+      canvas.deleteSprite();
+      ui_.drawMessage("Open failed", book.path);
+      return;
+    }
+    page = layout_.renderPage(canvas, file, currentOffset_);
+    file.close();
+  }
   nextOffset_ = page.nextOffset > currentOffset_ ? page.nextOffset : currentOffset_;
   canvas.pushSprite(0, 0);
   canvas.deleteSprite();
-  file.close();
 
   storage_.saveOffset(book, currentOffset_);
 }
@@ -158,4 +164,3 @@ void ReaderApp::rememberPrevious(uint32_t offset) {
   }
   previousOffsets_[previousCount_ - 1] = offset;
 }
-
