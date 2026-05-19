@@ -1,32 +1,44 @@
 # M5Paper TXT Reader
 
-This is an isolated experimental firmware for the original M5Paper. It does
-not share source files with the main firmware project.
+This is an isolated experimental TXT reader firmware for the original M5Paper.
+It does not share source files with the main firmware project.
 
-The firmware also embeds one built-in experience book for quick testing without
-an SD card. Regular book import still uses the SD card layout below.
+The reader is SD-card first: regular books live on the card, progress is saved
+per book, and a full external Chinese bitmap font can be loaded from `/fonts`.
 
 ## SD card layout
 
-Put UTF-8 `.txt` files here:
+Put UTF-8 `.txt` files and full font assets here:
 
 ```text
-/books/
-  example.txt
+/
+  books/
+    example.txt
+  fonts/
+    reader_font_map.bin
+    reader_font_glyphs.bin
 ```
 
 ## Build
 
 ```powershell
 cd C:\M5Paper\firmware_reader
-pio run
-pio run -t upload --upload-port COM12
+C:\Users\yimingzhou\.platformio\penv\Scripts\platformio.exe run -e m5paper_reader
 ```
 
-## First milestone
+## Controls
 
-- SD card library scan
-- UTF-8 TXT page rendering
-- Touch navigation
-- Per-book progress saved in NVS
-- Periodic full refresh
+- G37: previous page / library selection up.
+- G39: next page / library selection down.
+- G38: open selected book / return to library.
+- Long press G38: deep sleep; press G38 again to wake.
+
+Touch navigation is intentionally disabled.
+
+## Docs
+
+- `docs/reader-overview.md`
+- `docs/build-and-flash.md`
+- `docs/sd-card.md`
+- `docs/fonts.md`
+- `docs/serial-maintenance.md`
