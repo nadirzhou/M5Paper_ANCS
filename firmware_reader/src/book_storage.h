@@ -20,8 +20,11 @@ class BookStorage {
   int bookCount() const;
   const BookEntry &bookAt(int index) const;
   File openBook(const BookEntry &book);
+  int findBookByPath(const String &path) const;
   uint32_t loadOffset(const BookEntry &book);
   void saveOffset(const BookEntry &book, uint32_t offset);
+  String loadLastBookPath();
+  void saveLastBookPath(const BookEntry &book);
   String status() const;
 
  private:
@@ -31,7 +34,6 @@ class BookStorage {
   String status_ = "SD not mounted";
   Preferences prefs_;
 
-  void addEmbeddedBook();
   void addBook(const String &path, uint32_t size);
   String titleFromPath(const String &path) const;
   String progressKey(const BookEntry &book) const;

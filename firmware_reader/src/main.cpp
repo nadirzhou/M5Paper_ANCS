@@ -7,18 +7,18 @@
 ReaderApp app;
 
 void setup() {
-  setCpuFrequencyMhz(40);
+  setCpuFrequencyMhz(80);
   btStop();
   esp_bt_controller_disable();
   esp_wifi_stop();
   esp_wifi_deinit();
 
-  Serial.begin(115200);
+  Serial.begin(460800);
   delay(100);
 
   auto cfg = M5.config();
-  cfg.serial_baudrate = 115200;
-  cfg.output_power = false;
+  cfg.serial_baudrate = 460800;
+  cfg.output_power = true;
   cfg.internal_imu = false;
   cfg.internal_mic = false;
   cfg.internal_spk = false;

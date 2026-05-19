@@ -6,6 +6,10 @@ firmware_reader/data/experience_book.txt
 firmware_reader/data/reader_font_map.bin
 firmware_reader/data/reader_font_glyphs.bin
 firmware_reader/include/reader_config.h
+firmware_reader/backups/
+firmware_reader/sd_font_full/
+tmp_literature_books/
+tmp_literature_books_utf8_upload/
 .vscode/
 *.log
 *.tmp

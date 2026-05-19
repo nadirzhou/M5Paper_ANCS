@@ -6,17 +6,13 @@
 #include "reader_config.example.h"
 #endif
 
-extern const uint8_t experienceBookStart[] asm("_binary_data_experience_book_txt_start");
-extern const uint8_t experienceBookEnd[] asm("_binary_data_experience_book_txt_end");
-
 bool BookStorage::begin() {
   prefs_.begin("reader", false);
   count_ = 0;
-  addEmbeddedBook();
 
   SPI.begin(READER_SD_SCK, READER_SD_MISO, READER_SD_MOSI, READER_SD_CS);
-  if (!SD.begin(READER_SD_CS, SPI, 25000000)) {
-    status_ = "Built-in book";
+  if (!SD.begin(READER_SD_CS, SPI, 4000000)) {
+    status_ = "SD not mounted";
     return false;
   }
   if (!SD.exists(READER_BOOK_DIR)) {
@@ -29,10 +25,9 @@ bool BookStorage::begin() {
 
 void BookStorage::scanBooks() {
   count_ = 0;
-  addEmbeddedBook();
   File dir = SD.open(READER_BOOK_DIR);
   if (!dir || !dir.isDirectory()) {
-    status_ = "Built-in + no /books";
+    status_ = "No /books";
     return;
   }
 
@@ -56,10 +51,16 @@ const BookEntry &BookStorage::bookAt(int index) const {
 }
 
 File BookStorage::openBook(const BookEntry &book) {
-  if (book.embedded) {
-    return File();
-  }
   return SD.open(book.path, FILE_READ);
+}
+
+int BookStorage::findBookByPath(const String &path) const {
+  for (int i = 0; i < count_; ++i) {
+    if (books_[i].path == path) {
+      return i;
+    }
+  }
+  return -1;
 }
 
 uint32_t BookStorage::loadOffset(const BookEntry &book) {
@@ -70,17 +71,16 @@ void BookStorage::saveOffset(const BookEntry &book, uint32_t offset) {
   prefs_.putUInt(progressKey(book).c_str(), offset);
 }
 
-String BookStorage::status() const {
-  return status_;
+String BookStorage::loadLastBookPath() {
+  return prefs_.getString("lastPath", "");
 }
 
-void BookStorage::addEmbeddedBook() {
-  books_[count_].path = "builtin://experience_book_v2";
-  books_[count_].title = "《三体》";
-  books_[count_].size = experienceBookEnd - experienceBookStart;
-  books_[count_].embedded = true;
-  books_[count_].embeddedData = experienceBookStart;
-  count_++;
+void BookStorage::saveLastBookPath(const BookEntry &book) {
+  prefs_.putString("lastPath", book.path);
+}
+
+String BookStorage::status() const {
+  return status_;
 }
 
 void BookStorage::addBook(const String &path, uint32_t size) {
